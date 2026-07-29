@@ -1,0 +1,78 @@
+import {
+  calculateClassGrade,
+  projectScenarios,
+  toLetterGrade,
+} from "~/lib/grade-calculator";
+import { getEffectiveQuarter } from "~/lib/quarter";
+import type { AssignmentRow, ClassWithDetails } from "~/lib/supabase/types";
+
+function formatAssignment(a: AssignmentRow): string {
+  return a.is_remaining
+    ? `${a.name} (${a.points_possible} pts, not yet graded)`
+    : `${a.name} (${a.points_earned ?? 0}/${a.points_possible})`;
+}
+
+/**
+ * Renders a user's classes into plain-text context for the AI assistant.
+ * All grade math runs through the same deterministic calculator the
+ * dashboard uses — the model only narrates these numbers, it never computes
+ * grades itself.
+ */
+export function buildGradeContext(
+  classes: ClassWithDetails[],
+  now: Date,
+): string | null {
+  if (classes.length === 0) return null;
+
+  const blocks = classes.map((cls) => {
+    const quarter = getEffectiveQuarter(cls, now);
+    const result = calculateClassGrade(cls, quarter);
+    const scenarios = projectScenarios(cls, quarter);
+    const assignments = cls.assignments.filter((a) => a.quarter === quarter);
+    const remaining = assignments.filter((a) => a.is_remaining);
+    const completed = assignments.filter((a) => !a.is_remaining);
+
+    const lines = [
+      `Class: ${cls.name} (${cls.grading_mode} grading, ${quarter})`,
+      `Current grade: ${
+        result.currentGrade != null
+          ? `${result.currentGrade}%`
+          : "no graded work yet"
+      }`,
+      `Target: ${
+        result.targetLabel
+          ? `${result.targetLabel}${
+              result.targetPercentage != null
+                ? ` (${result.targetPercentage}%)`
+                : ""
+            }`
+          : "none set"
+      }`,
+      result.summary,
+    ];
+
+    if (scenarios.length > 0) {
+      lines.push("If the remaining assignments are scored at:");
+      for (const s of scenarios) {
+        lines.push(
+          `  - ${s.score}% average -> final grade ${s.finalGrade}% (${toLetterGrade(s.finalGrade)})`,
+        );
+      }
+    }
+
+    if (remaining.length > 0) {
+      lines.push(
+        `Remaining (not yet graded): ${remaining.map(formatAssignment).join(", ")}`,
+      );
+    }
+    if (completed.length > 0) {
+      lines.push(
+        `Completed this quarter: ${completed.map(formatAssignment).join(", ")}`,
+      );
+    }
+
+    return lines.join("\n");
+  });
+
+  return blocks.join("\n\n");
+}

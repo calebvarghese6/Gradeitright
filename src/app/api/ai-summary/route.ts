@@ -1,7 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
+import { generateText } from "ai";
 import { NextResponse } from "next/server";
 import { env } from "~/env";
-import { checkIsAdmin } from "~/lib/supabase/queries";
+import { buildGradeContext } from "~/lib/ai/grade-context";
+import { AI_MODEL, AI_SUMMARY_SYSTEM_PROMPT } from "~/lib/ai/model";
+import { checkIsAdmin, fetchClassesWithDetails } from "~/lib/supabase/queries";
 
 const WEEKLY_LIMIT = 5;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -77,6 +80,38 @@ export async function POST(request: Request) {
     }
   }
 
+  const classes = await fetchClassesWithDetails(supabase);
+  const context = buildGradeContext(classes, new Date());
+
+  if (!context) {
+    return NextResponse.json(
+      {
+        error: "no_data",
+        message: "Add a class and a target grade first to get a summary.",
+      },
+      { status: 400 },
+    );
+  }
+
+  let summary: string;
+  try {
+    const result = await generateText({
+      model: AI_MODEL,
+      system: AI_SUMMARY_SYSTEM_PROMPT,
+      prompt: context,
+    });
+    summary = result.text;
+  } catch {
+    return NextResponse.json(
+      {
+        error: "generation_failed",
+        message: "Couldn't generate a summary right now. Try again shortly.",
+      },
+      { status: 502 },
+    );
+  }
+
+  // Only log usage against the quota once generation actually succeeds.
   const { error: logError } = await supabase
     .from("ai_summary_usage")
     .insert({ user_id: user.id });
@@ -85,13 +120,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Failed to log usage" }, { status: 500 });
   }
 
-  // Gating is fully wired up; the actual generation (provider/model choice,
-  // prompt design over grade data) is separate follow-up work.
-  return NextResponse.json(
-    {
-      error: "not_implemented",
-      message: "AI summary generation is not yet implemented.",
-    },
-    { status: 501 },
-  );
+  return NextResponse.json({ summary });
 }

@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback } from "~/components/ui/avatar";
 
 const NAV_LINKS = [{ href: "/dashboard", label: "Classes" }];
 const SYNC_LINK = { href: "/dashboard/sync", label: "Auto Sync" };
+const AI_LINK = { href: "/dashboard/ai", label: "AI Assistant" };
 const BILLING_LINK = { href: "/settings/billing", label: "Billing" };
 const ADMIN_LINK = { href: "/admin", label: "Admin" };
 
@@ -24,7 +25,7 @@ export function DashboardNavbar({
 }) {
   const links = [
     ...NAV_LINKS,
-    ...(isPremium ? [SYNC_LINK] : []),
+    ...(isPremium ? [SYNC_LINK, AI_LINK] : []),
     BILLING_LINK,
     ...(isAdmin ? [ADMIN_LINK] : []),
   ];

@@ -107,6 +107,10 @@ export default async function BillingPage({
               {isPremium ? "✓ " : "— "}Up to 5 AI grade summaries per week
             </li>
             <li>
+              {isPremium ? "✓ " : "— "}AI chat assistant (up to 10 messages/
+              day)
+            </li>
+            <li>
               ✓ Personalized guidance on what you need for your target grade
             </li>
           </ul>

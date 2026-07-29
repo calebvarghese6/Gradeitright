@@ -188,6 +188,86 @@ function calculateWeighted(
   };
 }
 
+export interface GradeScenario {
+  score: number;
+  finalGrade: number;
+}
+
+const DEFAULT_SCENARIO_SCORES = [100, 90, 80, 70, 60];
+
+/**
+ * Projects the final grade if every remaining assignment in a quarter scores
+ * exactly `score`. Deterministic (no LLM math) so the AI assistant can quote
+ * these numbers instead of inventing them. Returns [] when there's nothing
+ * remaining to project over.
+ */
+export function projectScenarios(
+  cls: ClassWithDetails,
+  quarter: Quarter,
+  scores: number[] = DEFAULT_SCENARIO_SCORES,
+): GradeScenario[] {
+  const assignments = cls.assignments.filter((a) => a.quarter === quarter);
+  const remaining = assignments.filter((a) => a.is_remaining);
+  if (remaining.length === 0) return [];
+
+  if (cls.grading_mode === "points") {
+    const completed = assignments.filter((a) => !a.is_remaining);
+    const earned = completed.reduce((s, a) => s + (a.points_earned ?? 0), 0);
+    const possible = completed.reduce((s, a) => s + a.points_possible, 0);
+    const remainingPossible = remaining.reduce(
+      (s, a) => s + a.points_possible,
+      0,
+    );
+    const totalPossible = possible + remainingPossible;
+    if (totalPossible === 0) return [];
+
+    return scores.map((score) => ({
+      score,
+      finalGrade: round1(
+        ((earned + (score / 100) * remainingPossible) / totalPossible) * 100,
+      ),
+    }));
+  }
+
+  const perCategory = cls.categories.map((cat) => {
+    const catAssignments = assignments.filter((a) => a.category_id === cat.id);
+    const completed = catAssignments.filter((a) => !a.is_remaining);
+    const remainingCat = catAssignments.filter((a) => a.is_remaining);
+    const earned = completed.reduce((s, a) => s + (a.points_earned ?? 0), 0);
+    const possible = completed.reduce((s, a) => s + a.points_possible, 0);
+    const remainingPossible = remainingCat.reduce(
+      (s, a) => s + a.points_possible,
+      0,
+    );
+    return {
+      weight: cat.weight_percentage / 100,
+      earned,
+      possible,
+      remainingPossible,
+      totalPossible: possible + remainingPossible,
+    };
+  });
+
+  const totalWeight = perCategory.reduce((s, c) => s + c.weight, 0);
+  if (totalWeight === 0) return [];
+
+  const banked = perCategory.reduce((s, c) => {
+    const bankedFraction = c.totalPossible > 0 ? c.earned / c.totalPossible : 0;
+    return s + (c.weight / totalWeight) * bankedFraction;
+  }, 0);
+  const remainingCoefficient = perCategory.reduce((s, c) => {
+    const remainingFraction =
+      c.totalPossible > 0 ? c.remainingPossible / c.totalPossible : 1;
+    return s + (c.weight / totalWeight) * remainingFraction;
+  }, 0);
+  if (remainingCoefficient === 0) return [];
+
+  return scores.map((score) => ({
+    score,
+    finalGrade: round1((banked + remainingCoefficient * (score / 100)) * 100),
+  }));
+}
+
 export function toLetterGrade(pct: number): string {
   if (pct >= 97) return "A+";
   if (pct >= 93) return "A";

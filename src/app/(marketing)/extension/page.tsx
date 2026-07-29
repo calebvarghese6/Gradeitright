@@ -10,8 +10,10 @@ export default function ExtensionPage() {
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
         Auto Sync works through a companion Chrome extension that reads your
-        grades from Infinite Campus or Google Classroom and sends them here
-        automatically — no manual entry.
+        grades from Infinite Campus and sends them here automatically — no
+        manual entry. Since it&apos;s a Chrome extension, it only runs on a
+        desktop browser and isn&apos;t available on mobile. Canvas and Google
+        Classroom sync are coming soon.
       </p>
 
       <Card className="mt-6">

@@ -1,7 +1,15 @@
 import type { User } from "@supabase/supabase-js";
+import { Menu } from "lucide-react";
 import Link from "next/link";
 import { SignOutButton } from "~/components/auth/sign-out-button";
 import { Avatar, AvatarFallback } from "~/components/ui/avatar";
+import { Button } from "~/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
 
 const NAV_LINKS = [{ href: "/dashboard", label: "Classes" }];
 const SYNC_LINK = { href: "/dashboard/sync", label: "Auto Sync" };
@@ -48,6 +56,25 @@ export function DashboardNavbar({
           ))}
         </nav>
         <div className="flex items-center gap-3">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="sm:hidden"
+                aria-label="Open menu"
+              >
+                <Menu className="size-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {links.map((link) => (
+                <DropdownMenuItem key={link.href} asChild>
+                  <Link href={link.href}>{link.label}</Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Avatar className="size-8">
             <AvatarFallback className="bg-primary text-xs text-primary-foreground">
               {initialsFor(user)}

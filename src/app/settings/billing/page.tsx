@@ -1,3 +1,4 @@
+import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CancelSubscriptionDialog } from "~/components/settings/cancel-subscription-dialog";
@@ -98,10 +99,19 @@ export default async function BillingPage({
           )}
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
-            <li>
-              {isPremium ? "✓ " : "— "}Automatic sync with Infinite Campus and
-              Google Classroom
+          <ul className="flex flex-col gap-3 text-sm text-muted-foreground">
+            <li className="flex flex-col gap-2">
+              <span>
+                {isPremium ? "✓ " : "— "}Automatic sync with Infinite Campus
+              </span>
+              <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/15 px-3 py-2 text-xs font-medium text-warning-foreground">
+                <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
+                <span>
+                  Not available on mobile — requires the Chrome extension on
+                  desktop. Canvas and Google Classroom Auto Sync are coming
+                  soon.
+                </span>
+              </div>
             </li>
             <li>
               {isPremium ? "✓ " : "— "}Up to 5 AI grade summaries per week

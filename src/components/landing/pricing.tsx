@@ -25,9 +25,9 @@ const plans = [
     period: "per month",
     features: [
       "Everything in free",
-      "Automatic sync with Infinite Campus and Google Classroom",
+      "Automatic sync with Infinite Campus (desktop only)",
+      "Canvas and Google Classroom sync coming soon",
       "Up to 5 AI grade summaries per week",
-      "Never enter a grade manually again",
     ],
     highlighted: true,
   },

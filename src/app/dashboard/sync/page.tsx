@@ -1,13 +1,51 @@
+import { BookOpen, GraduationCap, Palette, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { fetchIsPremium, fetchLastSync } from "~/lib/supabase/queries";
 import { createClient } from "~/lib/supabase/server";
+import { cn } from "~/lib/utils";
 
 const SOURCE_LABEL: Record<string, string> = {
   infinite_campus: "Infinite Campus",
   google_classroom: "Google Classroom",
 };
+
+const PROVIDERS = [
+  {
+    key: "infinite_campus",
+    name: "Infinite Campus",
+    description:
+      "Pull your grades in from Infinite Campus instead of entering them by hand. Auto Sync runs through our Chrome extension — install it once and it keeps your grades up to date in the background.",
+    comingSoon: false,
+    icon: GraduationCap,
+    // Dark green background — white text/icon clears WCAG AA (~7:1).
+    banner: "bg-green-800 text-white",
+  },
+  {
+    key: "google_classroom",
+    name: "Google Classroom",
+    description:
+      "Automatic sync with Google Classroom is on the way — for now, keep entering those grades manually.",
+    comingSoon: true,
+    icon: BookOpen,
+    // Lighter green background — black text/icon clears WCAG AA (~12:1);
+    // white text on this shade fails contrast (~1.7:1).
+    banner: "bg-green-400 text-black",
+  },
+  {
+    key: "canvas",
+    name: "Canvas",
+    description:
+      "Automatic sync with Canvas is on the way — for now, keep entering those grades manually.",
+    comingSoon: true,
+    icon: Palette,
+    // Red background — white text/icon clears WCAG AA (~6.5:1).
+    banner: "bg-red-700 text-white",
+  },
+] as const;
 
 export default async function SyncPage() {
   const supabase = await createClient();
@@ -32,9 +70,8 @@ export default async function SyncPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Auto Sync</h1>
         <p className="text-sm text-muted-foreground">
-          Pull your grades in from Infinite Campus instead of entering them by
-          hand. Auto Sync runs through our Chrome extension — install it once
-          and it keeps your grades up to date in the background.
+          Choose where you want to pull grades in from instead of entering them
+          by hand.
         </p>
       </div>
 
@@ -47,14 +84,56 @@ export default async function SyncPage() {
         </p>
       ) : (
         <p className="text-sm text-muted-foreground">
-          You haven&apos;t synced yet — click below to pull in your current
-          grades.
+          You haven&apos;t synced yet — pick a source below to pull in your
+          current grades.
         </p>
       )}
 
-      <Button asChild variant="success" className="self-start">
-        <Link href="/extension">Sync now</Link>
-      </Button>
+      <div className="flex flex-col gap-4">
+        {PROVIDERS.map((provider) => (
+          <Card key={provider.key} className="overflow-hidden py-0">
+            <CardHeader
+              className={cn(
+                "flex flex-row items-center justify-between gap-4 space-y-0 px-6 py-4",
+                provider.banner,
+              )}
+            >
+              <div className="flex items-center gap-3">
+                <provider.icon className="size-5 shrink-0" />
+                <CardTitle className="text-base">{provider.name}</CardTitle>
+              </div>
+              {provider.comingSoon && (
+                <Badge variant="warning">Coming soon</Badge>
+              )}
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3 pt-4 pb-6">
+              <p className="text-sm text-muted-foreground">
+                {provider.description}
+              </p>
+
+              {provider.key === "infinite_campus" && (
+                <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/15 px-3 py-2 text-xs font-medium text-warning-foreground sm:hidden">
+                  <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
+                  <span>
+                    Infinite Campus Auto Sync isn&apos;t available on mobile —
+                    it requires the Chrome extension on a desktop browser.
+                  </span>
+                </div>
+              )}
+
+              {provider.comingSoon ? (
+                <Button variant="outline" disabled className="self-start">
+                  Coming soon
+                </Button>
+              ) : (
+                <Button asChild variant="success" className="self-start">
+                  <Link href="/extension">Sync now</Link>
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </div>
   );
 }

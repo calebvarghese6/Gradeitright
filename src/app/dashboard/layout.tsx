@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { FloatingAiChat } from "~/components/ai/floating-ai-chat";
 import { DashboardNavbar } from "~/components/dashboard/dashboard-navbar";
 import {
   checkIsAdmin,
@@ -35,6 +36,7 @@ export default async function DashboardLayout({
     <>
       <DashboardNavbar user={user} isAdmin={isAdmin} isPremium={isPremium} />
       {children}
+      {isPremium && <FloatingAiChat />}
     </>
   );
 }

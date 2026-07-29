@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { AiChatPanel } from "~/components/ai/ai-chat-panel";
 import { AiSummaryPanel } from "~/components/ai/ai-summary-panel";
 import { fetchIsPremium } from "~/lib/supabase/queries";
 import { createClient } from "~/lib/supabase/server";
@@ -26,11 +25,12 @@ export default async function AiAssistantPage() {
         <h1 className="text-2xl font-bold tracking-tight">AI Assistant</h1>
         <p className="text-sm text-muted-foreground">
           Get a personalized read on what you need to hit your target grades.
+          Need to ask something specific? The chat bubble in the corner is
+          always ready.
         </p>
       </div>
 
       <AiSummaryPanel />
-      <AiChatPanel />
     </div>
   );
 }

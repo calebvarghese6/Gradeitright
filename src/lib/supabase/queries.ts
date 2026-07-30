@@ -4,6 +4,7 @@ import type {
   AssignmentRow,
   CategoryRow,
   ClassWithDetails,
+  GoogleClassroomConnectionRow,
   SubscriptionRow,
   SyncRow,
   TargetGradeRow,
@@ -65,6 +66,20 @@ export async function fetchLastSync(
 
   if (error) throw error;
   return data as SyncRow | null;
+}
+
+export async function fetchGoogleClassroomConnection(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<GoogleClassroomConnectionRow | null> {
+  const { data, error } = await supabase
+    .from("google_classroom_connections")
+    .select("*")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data as GoogleClassroomConnectionRow | null;
 }
 
 export async function fetchClassesWithDetails(

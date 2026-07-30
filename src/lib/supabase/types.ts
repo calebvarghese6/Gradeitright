@@ -98,3 +98,12 @@ export interface SyncRow {
   source: SyncSource;
   records_updated: number;
 }
+
+export interface GoogleClassroomConnectionRow {
+  user_id: string;
+  refresh_token: string;
+  access_token: string | null;
+  access_token_expires_at: string | null;
+  google_email: string | null;
+  connected_at: string;
+}

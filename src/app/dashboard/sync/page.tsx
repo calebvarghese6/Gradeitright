@@ -1,10 +1,15 @@
 import { BookOpen, GraduationCap, Palette, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { GoogleClassroomPanel } from "~/components/sync/google-classroom-panel";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
-import { fetchIsPremium, fetchLastSync } from "~/lib/supabase/queries";
+import {
+  fetchGoogleClassroomConnection,
+  fetchIsPremium,
+  fetchLastSync,
+} from "~/lib/supabase/queries";
 import { createClient } from "~/lib/supabase/server";
 import { cn } from "~/lib/utils";
 
@@ -28,8 +33,8 @@ const PROVIDERS = [
     key: "google_classroom",
     name: "Google Classroom",
     description:
-      "Automatic sync with Google Classroom is on the way — for now, keep entering those grades manually.",
-    comingSoon: true,
+      "Pull your grades in from Google Classroom instead of entering them by hand. Connect your Google account once, then sync whenever you want an update.",
+    comingSoon: false,
     icon: BookOpen,
     // Lighter green background — black text/icon clears WCAG AA (~12:1);
     // white text on this shade fails contrast (~1.7:1).
@@ -47,7 +52,12 @@ const PROVIDERS = [
   },
 ] as const;
 
-export default async function SyncPage() {
+export default async function SyncPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ connected?: string; classroomError?: string }>;
+}) {
+  const { connected, classroomError } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -63,7 +73,10 @@ export default async function SyncPage() {
     redirect("/settings/billing");
   }
 
-  const lastSync = await fetchLastSync(supabase, user.id);
+  const [lastSync, googleConnection] = await Promise.all([
+    fetchLastSync(supabase, user.id),
+    fetchGoogleClassroomConnection(supabase, user.id),
+  ]);
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-10">
@@ -74,6 +87,19 @@ export default async function SyncPage() {
           by hand.
         </p>
       </div>
+
+      {connected === "google_classroom" && (
+        <p className="rounded-md border border-success/40 bg-success/10 px-4 py-3 text-sm text-success">
+          Google Classroom connected. Click &quot;Sync now&quot; below to pull
+          in your grades.
+        </p>
+      )}
+
+      {classroomError && (
+        <p className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {classroomError}
+        </p>
+      )}
 
       {lastSync ? (
         <p className="text-sm text-muted-foreground">
@@ -121,7 +147,12 @@ export default async function SyncPage() {
                 </div>
               )}
 
-              {provider.comingSoon ? (
+              {provider.key === "google_classroom" ? (
+                <GoogleClassroomPanel
+                  connected={!!googleConnection}
+                  connectedEmail={googleConnection?.google_email ?? null}
+                />
+              ) : provider.comingSoon ? (
                 <Button variant="outline" disabled className="self-start">
                   Coming soon
                 </Button>

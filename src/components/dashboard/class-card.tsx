@@ -30,7 +30,7 @@ import {
   getQuarterStatus,
   QUARTER_ORDER,
 } from "~/lib/quarter";
-import { createClient } from "~/lib/supabase/client";
+import { createClient, ensureFreshSession } from "~/lib/supabase/client";
 import type {
   AssignmentRow,
   ClassWithDetails,
@@ -323,6 +323,13 @@ export function ClassCard({
 
   async function handleTargetChange(value: number) {
     const supabase = createClient();
+
+    const sessionCheck = await ensureFreshSession(supabase);
+    if (!sessionCheck.ok) {
+      window.alert(sessionCheck.message);
+      return;
+    }
+
     if (targetGrade) {
       await supabase
         .from("target_grades")
@@ -341,6 +348,13 @@ export function ClassCard({
   async function handleDeleteClass() {
     if (!window.confirm(`Delete ${cls.name}? This can't be undone.`)) return;
     const supabase = createClient();
+
+    const sessionCheck = await ensureFreshSession(supabase);
+    if (!sessionCheck.ok) {
+      window.alert(sessionCheck.message);
+      return;
+    }
+
     await supabase.from("classes").delete().eq("id", cls.id);
     onChanged();
   }

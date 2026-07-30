@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { createClient } from "~/lib/supabase/client";
+import { createClient, ensureFreshSession } from "~/lib/supabase/client";
 import type { AssignmentRow, CategoryRow, Quarter } from "~/lib/supabase/types";
 
 export function AssignmentDialog({
@@ -101,6 +101,14 @@ export function AssignmentDialog({
 
     setSubmitting(true);
     const supabase = createClient();
+
+    const sessionCheck = await ensureFreshSession(supabase);
+    if (!sessionCheck.ok) {
+      setError(sessionCheck.message);
+      setSubmitting(false);
+      return;
+    }
+
     const payload = {
       class_id: classId,
       category_id: categories.length > 0 ? categoryId : null,
@@ -134,6 +142,14 @@ export function AssignmentDialog({
     if (!assignment) return;
     setSubmitting(true);
     const supabase = createClient();
+
+    const sessionCheck = await ensureFreshSession(supabase);
+    if (!sessionCheck.ok) {
+      setError(sessionCheck.message);
+      setSubmitting(false);
+      return;
+    }
+
     const { error: deleteError } = await supabase
       .from("assignments")
       .delete()

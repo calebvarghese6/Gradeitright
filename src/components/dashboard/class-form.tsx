@@ -7,7 +7,7 @@ import { TargetGradeControl } from "~/components/dashboard/target-grade-control"
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
-import { createClient } from "~/lib/supabase/client";
+import { createClient, ensureFreshSession } from "~/lib/supabase/client";
 import type { ClassWithDetails, GradingMode } from "~/lib/supabase/types";
 import { cn } from "~/lib/utils";
 
@@ -88,6 +88,13 @@ export function ClassForm({
 
     setSubmitting(true);
     const supabase = createClient();
+
+    const sessionCheck = await ensureFreshSession(supabase);
+    if (!sessionCheck.ok) {
+      setError(sessionCheck.message);
+      setSubmitting(false);
+      return;
+    }
 
     const { data: newClass, error: classError } = await supabase
       .from("classes")

@@ -1,21 +1,59 @@
+"use client";
+
 import type { User } from "@supabase/supabase-js";
-import { Menu } from "lucide-react";
+import {
+  Home,
+  type LucideIcon,
+  Menu,
+  RefreshCw,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { SignOutButton } from "~/components/auth/sign-out-button";
 import { Avatar, AvatarFallback } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "~/components/ui/sheet";
+import { cn } from "~/lib/utils";
 
-const NAV_LINKS = [{ href: "/dashboard", label: "Classes" }];
-const SYNC_LINK = { href: "/dashboard/sync", label: "Auto Sync" };
-const AI_LINK = { href: "/dashboard/ai", label: "AI Assistant" };
-const BILLING_LINK = { href: "/settings/billing", label: "Billing" };
-const ADMIN_LINK = { href: "/admin", label: "Admin" };
+interface NavLink {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+const NAV_LINKS: NavLink[] = [
+  { href: "/dashboard", label: "Classes", icon: Home },
+];
+const SYNC_LINK: NavLink = {
+  href: "/dashboard/sync",
+  label: "Auto Sync",
+  icon: RefreshCw,
+};
+const AI_LINK: NavLink = {
+  href: "/dashboard/ai",
+  label: "AI Assistant",
+  icon: Sparkles,
+};
+const SETTINGS_LINK: NavLink = {
+  href: "/settings",
+  label: "Settings",
+  icon: Settings,
+};
+const ADMIN_LINK: NavLink = {
+  href: "/admin",
+  label: "Admin",
+  icon: ShieldCheck,
+};
 
 function initialsFor(user: User) {
   const source = user.user_metadata?.full_name ?? user.email ?? "?";
@@ -31,50 +69,70 @@ export function DashboardNavbar({
   isAdmin?: boolean;
   isPremium?: boolean;
 }) {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
   const links = [
     ...NAV_LINKS,
     ...(isPremium ? [SYNC_LINK, AI_LINK] : []),
-    BILLING_LINK,
+    SETTINGS_LINK,
     ...(isAdmin ? [ADMIN_LINK] : []),
   ];
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-6">
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger asChild>
+            <Button
+              variant="outline"
+              className="gap-2 border-border/80 px-2.5 text-muted-foreground shadow-xs hover:text-foreground sm:px-3"
+              aria-label="Open menu"
+            >
+              <Menu className="size-5" />
+              <span className="hidden text-sm font-medium sm:inline">Menu</span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-72">
+            <SheetHeader className="border-b border-border/60">
+              <SheetTitle className="text-lg font-bold tracking-tight">
+                GradeIt<span className="text-primary">Right</span>
+              </SheetTitle>
+            </SheetHeader>
+            <nav className="flex flex-col gap-1 px-2">
+              {links.map((link, i) => {
+                const active = pathname === link.href;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    style={{
+                      animationDelay: `${80 + i * 60}ms`,
+                      animationFillMode: "both",
+                    }}
+                    className={cn(
+                      "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
+                      "animate-in fade-in slide-in-from-left-4 duration-300 ease-out",
+                      active
+                        ? "bg-primary/10 text-primary"
+                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                    )}
+                  >
+                    <link.icon className="size-4.5 shrink-0" />
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </SheetContent>
+        </Sheet>
+
         <Link href="/dashboard" className="text-lg font-bold tracking-tight">
           GradeIt<span className="text-primary">Right</span>
         </Link>
-        <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground sm:flex">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="transition-colors hover:text-foreground"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex items-center gap-3">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="sm:hidden"
-                aria-label="Open menu"
-              >
-                <Menu className="size-5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {links.map((link) => (
-                <DropdownMenuItem key={link.href} asChild>
-                  <Link href={link.href}>{link.label}</Link>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+
+        <div className="ml-auto flex items-center gap-3">
           <Avatar className="size-8">
             <AvatarFallback className="bg-primary text-xs text-primary-foreground">
               {initialsFor(user)}

@@ -1,39 +1,38 @@
 import Link from "next/link";
+import { ClassMarquee } from "~/components/landing/class-marquee";
 import { GradePreviewCard } from "~/components/landing/grade-preview-card";
 import { Reveal } from "~/components/landing/reveal";
+import { ScrollDownButton } from "~/components/landing/scroll-down-button";
 import { Button } from "~/components/ui/button";
 
 export function Hero() {
   return (
-    <section
-      id="hero"
-      className="relative overflow-hidden bg-gradient-to-br from-[oklch(0.14_0.04_258)] via-[oklch(0.19_0.055_258)] to-[oklch(0.25_0.07_258)]"
-    >
+    <section id="hero" className="relative overflow-hidden bg-primary">
       <div
         aria-hidden
-        className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_-10%,rgba(255,255,255,0.08),transparent)]"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,color-mix(in_oklch,var(--primary-foreground)_12%,transparent),transparent)]"
       />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-28 md:py-36 lg:grid-cols-2">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-6 py-24 md:py-32 lg:grid-cols-2">
         <Reveal>
-          <div className="flex flex-col items-start gap-6">
-            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
+          <div className="flex flex-col items-start gap-7">
+            <h1 className="font-display text-5xl leading-[1.05] font-extrabold tracking-tight text-primary-foreground sm:text-6xl lg:text-[4.25rem]">
               Know exactly what you need to pass.
             </h1>
-            <p className="max-w-lg text-lg text-white/70">
+            <p className="max-w-lg text-lg text-primary-foreground/75">
               GradeItRight tells you the exact score you need on every remaining
               assignment to hit your target grade — across every class, in under
               3 minutes.
             </p>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <Button
                 asChild
                 size="lg"
-                className="bg-white text-[oklch(0.22_0.07_258)] shadow-lg shadow-black/20 transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-xl hover:shadow-white/20"
+                className="h-12 rounded-full border-2 border-primary-foreground bg-primary-foreground px-7 text-base font-semibold text-primary shadow-[4px_4px_0_0_var(--success)] transition-all hover:-translate-y-0.5 hover:bg-primary-foreground hover:shadow-[6px_6px_0_0_var(--success)] active:translate-y-0 active:shadow-none"
               >
                 <Link href="/signup">Try It Free</Link>
               </Button>
-              <p className="text-sm text-white/60">
-                No login required. Free forever for manual entry.
+              <p className="text-sm text-primary-foreground/60">
+                Free forever for manual entry · no credit card required
               </p>
             </div>
           </div>
@@ -42,6 +41,10 @@ export function Hero() {
           <GradePreviewCard />
         </Reveal>
       </div>
+      <div className="relative flex justify-center pb-8">
+        <ScrollDownButton />
+      </div>
+      <ClassMarquee />
     </section>
   );
 }

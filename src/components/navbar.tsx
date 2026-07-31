@@ -10,9 +10,12 @@ export async function Navbar() {
   } = await supabase.auth.getUser();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b-2 border-foreground/10 bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <Link href="/" className="text-lg font-bold tracking-tight">
+        <Link
+          href="/"
+          className="font-display text-lg font-extrabold tracking-tight"
+        >
           GradeIt<span className="text-primary">Right</span>
         </Link>
         <div className="flex items-center gap-2">
@@ -31,7 +34,7 @@ export async function Navbar() {
               <Button
                 asChild
                 size="sm"
-                className="transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-primary/25"
+                className="rounded-full border-2 border-primary bg-primary font-semibold transition-all hover:-translate-y-0.5 hover:bg-primary hover:shadow-md"
               >
                 <Link href="/signup">Sign Up</Link>
               </Button>

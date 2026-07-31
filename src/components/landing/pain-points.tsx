@@ -4,44 +4,44 @@ import { Reveal } from "~/components/landing/reveal";
 const painPoints = [
   {
     icon: Bot,
-    quote:
-      "Spent hours on ChatGPT trying to calculate your grade and got the wrong answer.",
+    text: "Spent hours on ChatGPT trying to calculate your grade — and got the wrong answer.",
   },
   {
     icon: TimerOff,
-    quote: "Didn't know your grade until it was too late to fix it.",
+    text: "Didn't know your grade until it was too late to fix it.",
   },
   {
     icon: Dices,
-    quote: "Guessed what you needed on the final and guessed wrong.",
+    text: "Guessed what you needed on the final. Guessed wrong.",
   },
 ];
 
 export function PainPoints() {
   return (
-    <section className="border-b border-border bg-muted/40">
-      <div className="mx-auto max-w-6xl px-6 py-24 md:py-28">
+    <section className="border-b-2 border-foreground/10 bg-paper">
+      <div className="mx-auto max-w-4xl px-6 py-24 md:py-32">
         <Reveal>
-          <p className="mb-10 text-center text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+          <h2 className="font-display text-3xl font-extrabold tracking-tight text-paper-foreground sm:text-4xl">
             Sound familiar?
-          </p>
+          </h2>
         </Reveal>
-        <div className="grid gap-6 sm:grid-cols-3">
+        <div className="mt-10 flex flex-col">
           {painPoints.map((point, i) => (
-            <Reveal key={point.quote} delay={i * 100}>
-              <div className="relative flex h-full flex-col gap-4 overflow-hidden rounded-xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10">
-                <span
-                  aria-hidden
-                  className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-primary to-success"
-                />
-                <point.icon className="size-6 text-primary" />
-                <p className="text-base leading-relaxed font-medium text-foreground">
-                  &ldquo;{point.quote}&rdquo;
+            <Reveal key={point.text} delay={i * 100}>
+              <div className="flex items-start gap-5 border-t-2 border-foreground/10 py-7 first:border-t-0 md:items-center">
+                <point.icon className="mt-1 size-7 shrink-0 text-primary md:mt-0" />
+                <p className="font-display text-xl leading-snug font-semibold text-paper-foreground sm:text-2xl">
+                  {point.text}
                 </p>
               </div>
             </Reveal>
           ))}
         </div>
+        <Reveal delay={300}>
+          <p className="mt-10 font-display text-2xl font-extrabold text-primary sm:text-3xl">
+            There's a faster way.
+          </p>
+        </Reveal>
       </div>
     </section>
   );

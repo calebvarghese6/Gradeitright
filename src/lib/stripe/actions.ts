@@ -7,6 +7,7 @@ import type Stripe from "stripe";
 import { env } from "~/env";
 import { stripe } from "~/lib/stripe/client";
 import { subscriptionFields } from "~/lib/stripe/subscription-fields";
+import { checkIsAdmin } from "~/lib/supabase/queries";
 import { createClient } from "~/lib/supabase/server";
 import { serviceClient } from "~/lib/supabase/service";
 
@@ -131,4 +132,71 @@ export async function cancelSubscription() {
 
   revalidatePath("/settings/billing");
   redirect("/settings/billing/canceled");
+}
+
+// Re-derives a subscriptions row from Stripe's current state for one
+// customer — the manual repair path for exactly the class of bug the
+// webhook's self-heal logic is meant to prevent (a write that never landed).
+export async function resyncSubscriptionFromStripe(stripeCustomerId: string) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const isAdmin = await checkIsAdmin(supabase, user.id);
+  if (!isAdmin) redirect("/dashboard");
+
+  const customer = await stripe.customers.retrieve(stripeCustomerId);
+  if (customer.deleted) {
+    throw new Error(`Stripe customer ${stripeCustomerId} was deleted`);
+  }
+
+  const subscriptions = await stripe.subscriptions.list({
+    customer: stripeCustomerId,
+    status: "all",
+    limit: 1,
+  });
+  const subscription = subscriptions.data[0];
+  if (!subscription) {
+    throw new Error(`No subscription found for customer ${stripeCustomerId}`);
+  }
+
+  const { data: existing } = await serviceClient()
+    .from("subscriptions")
+    .select("user_id")
+    .eq("stripe_customer_id", stripeCustomerId)
+    .maybeSingle();
+
+  let userId = existing?.user_id ?? null;
+  if (!userId) {
+    if (!customer.email) {
+      throw new Error(
+        `Customer ${stripeCustomerId} has no existing row and no email to match against`,
+      );
+    }
+    const { data: foundUserId, error } = await serviceClient().rpc(
+      "find_user_id_by_email",
+      { target_email: customer.email },
+    );
+    if (error) throw error;
+    if (!foundUserId) {
+      throw new Error(`No app user found for email ${customer.email}`);
+    }
+    userId = foundUserId;
+  }
+
+  const { error: upsertError } = await serviceClient()
+    .from("subscriptions")
+    .upsert(
+      {
+        user_id: userId,
+        stripe_customer_id: stripeCustomerId,
+        ...subscriptionFields(subscription),
+      },
+      { onConflict: "user_id" },
+    );
+  if (upsertError) throw upsertError;
+
+  revalidatePath("/admin/billing");
 }

@@ -89,6 +89,19 @@ export interface SubscriptionRow {
   updated_at: string;
 }
 
+export interface AdminSubscriptionRow {
+  user_id: string;
+  email: string;
+  is_premium: boolean | null;
+  stripe_customer_id: string;
+  stripe_subscription_id: string | null;
+  status: SubscriptionStatus;
+  price_id: string | null;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean;
+  updated_at: string;
+}
+
 export type SyncSource = "infinite_campus" | "google_classroom";
 
 export interface SyncRow {

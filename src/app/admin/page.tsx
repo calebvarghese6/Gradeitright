@@ -28,9 +28,14 @@ export default async function AdminPage() {
             {totalClasses} {totalClasses === 1 ? "class" : "classes"} created
           </p>
         </div>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/admin/sync-test">Sync test</Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link href="/admin/billing">Billing reconciliation</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/admin/sync-test">Sync test</Link>
+          </Button>
+        </div>
       </div>
 
       {users.length === 0 ? (

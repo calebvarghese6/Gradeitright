@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
+  AdminSubscriptionRow,
   AdminUserOverview,
   AssignmentRow,
   CategoryRow,
@@ -134,4 +135,13 @@ export async function fetchAdminUserOverview(
 
   if (error) throw error;
   return (data ?? []) as AdminUserOverview[];
+}
+
+export async function fetchAdminSubscriptionOverview(
+  supabase: SupabaseClient,
+): Promise<AdminSubscriptionRow[]> {
+  const { data, error } = await supabase.rpc("admin_list_subscriptions");
+
+  if (error) throw error;
+  return (data ?? []) as AdminSubscriptionRow[];
 }

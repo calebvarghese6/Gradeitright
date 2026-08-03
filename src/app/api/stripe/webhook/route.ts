@@ -113,14 +113,6 @@ async function handleSubscriptionUpsert(subscription: Stripe.Subscription) {
   if (insertError) throw insertError;
 }
 
-async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
-  const { error } = await serviceClient()
-    .from("subscriptions")
-    .update({ status: "canceled", updated_at: new Date().toISOString() })
-    .eq("stripe_customer_id", customerId(subscription.customer));
-  if (error) throw error;
-}
-
 export async function POST(request: Request) {
   const signature = request.headers.get("stripe-signature");
   const rawBody = await request.text();
@@ -147,10 +139,8 @@ export async function POST(request: Request) {
         break;
       case "customer.subscription.created":
       case "customer.subscription.updated":
-        await handleSubscriptionUpsert(event.data.object);
-        break;
       case "customer.subscription.deleted":
-        await handleSubscriptionDeleted(event.data.object);
+        await handleSubscriptionUpsert(event.data.object);
         break;
       default:
         break;

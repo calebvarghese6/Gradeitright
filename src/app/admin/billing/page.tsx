@@ -59,7 +59,8 @@ export default async function AdminBillingPage() {
       const dbRow = dbByCustomer.get(customerId);
       const drift: Drift = !dbRow
         ? "missing"
-        : dbRow.status !== sub.status
+        : dbRow.status !== sub.status ||
+            dbRow.cancel_at_period_end !== sub.cancel_at_period_end
           ? "status_drift"
           : "ok";
 
@@ -108,8 +109,18 @@ export default async function AdminBillingPage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline">stripe: {sub.status}</Badge>
-                  {dbRow && <Badge variant="outline">db: {dbRow.status}</Badge>}
+                  <Badge variant="outline">
+                    stripe: {sub.status}
+                    {sub.cancel_at_period_end ? " (cancels at period end)" : ""}
+                  </Badge>
+                  {dbRow && (
+                    <Badge variant="outline">
+                      db: {dbRow.status}
+                      {dbRow.cancel_at_period_end
+                        ? " (cancels at period end)"
+                        : ""}
+                    </Badge>
+                  )}
                   <Badge variant={DRIFT_BADGE[drift].variant}>
                     {DRIFT_BADGE[drift].label}
                   </Badge>

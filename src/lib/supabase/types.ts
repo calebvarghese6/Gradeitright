@@ -1,6 +1,27 @@
 export type GradingMode = "points" | "weighted";
 
-export type Quarter = "Q1" | "Q2" | "Q3" | "Q4";
+export type EducationLevel = "high_school" | "college";
+
+export type TermSystemId =
+  | "quarters"
+  | "semesters"
+  | "semesters_summer"
+  | "college_quarters"
+  | "college_quarters_summer"
+  | "trimesters";
+
+export type Term =
+  | "Q1"
+  | "Q2"
+  | "Q3"
+  | "Q4"
+  | "Fall"
+  | "Winter"
+  | "Spring"
+  | "Summer"
+  | "Trimester 1"
+  | "Trimester 2"
+  | "Trimester 3";
 
 export interface CategoryRow {
   id: string;
@@ -18,7 +39,7 @@ export interface AssignmentRow {
   points_earned: number | null;
   points_possible: number;
   is_remaining: boolean;
-  quarter: Quarter;
+  term: Term;
   created_at: string;
 }
 
@@ -26,7 +47,7 @@ export interface TargetGradeRow {
   id: string;
   class_id: string;
   target_percentage: number;
-  quarter: Quarter;
+  term: Term;
   created_at: string;
 }
 
@@ -35,7 +56,7 @@ export interface ClassRow {
   user_id: string;
   name: string;
   grading_mode: GradingMode;
-  current_quarter_override: Quarter | null;
+  current_term_override: Term | null;
   created_at: string;
 }
 
@@ -64,6 +85,8 @@ export interface ProfileRow {
   user_id: string;
   onboarding_completed: boolean;
   is_premium: boolean;
+  education_level: EducationLevel;
+  term_system: TermSystemId;
   created_at: string;
 }
 

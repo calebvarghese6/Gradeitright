@@ -22,7 +22,7 @@
       "run_at": "document_idle"
     },
     {
-      "matches": ["http://localhost:3000/*"],
+      "matches": ["https://gradeitright.com/*", "http://localhost:3000/*"],
       "js": ["auth.js"],
       "run_at": "document_idle"
     }

@@ -5,10 +5,12 @@ import type {
   AssignmentRow,
   CategoryRow,
   ClassWithDetails,
+  EducationLevel,
   GoogleClassroomConnectionRow,
   SubscriptionRow,
   SyncRow,
   TargetGradeRow,
+  TermSystemId,
 } from "~/lib/supabase/types";
 
 export async function fetchOnboardingCompleted(
@@ -23,6 +25,23 @@ export async function fetchOnboardingCompleted(
 
   if (error) throw error;
   return data?.onboarding_completed ?? false;
+}
+
+export async function fetchEducationProfile(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<{ educationLevel: EducationLevel; termSystem: TermSystemId }> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("education_level, term_system")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return {
+    educationLevel: data?.education_level ?? "high_school",
+    termSystem: data?.term_system ?? "quarters",
+  };
 }
 
 export async function fetchIsPremium(

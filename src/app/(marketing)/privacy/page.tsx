@@ -127,10 +127,10 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-base font-semibold">Children&apos;s privacy</h2>
           <p className="mt-3 text-muted-foreground">
-            GradeItRight is intended for middle and high school students. If you
-            believe a child has provided us with personal information without a
-            parent or guardian&apos;s consent, contact us and we&apos;ll delete
-            it.
+            GradeItRight is intended for middle school, high school, and college
+            students. If you believe a child has provided us with personal
+            information without a parent or guardian&apos;s consent, contact us
+            and we&apos;ll delete it.
           </p>
         </section>
 

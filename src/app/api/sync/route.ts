@@ -2,9 +2,12 @@ import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { env } from "~/env";
-import { getEffectiveQuarter, QUARTER_ORDER } from "~/lib/quarter";
 import { checkIsAdmin } from "~/lib/supabase/queries";
-import type { Quarter } from "~/lib/supabase/types";
+import { getEffectiveTerm, TERM_SYSTEMS } from "~/lib/terms";
+
+// Infinite Campus is a K-12-only student information system, so its synced
+// term is always one of the four high-school quarters.
+const IC_QUARTER_ORDER = TERM_SYSTEMS.quarters.terms;
 
 const RATE_LIMIT_MS = 60 * 60 * 1000; // one sync per hour per user
 
@@ -142,7 +145,7 @@ export async function POST(request: Request) {
   const { data: existingClasses, error: classesError } = await supabase
     .from("classes")
     .select(
-      "id, name, grading_mode, current_quarter_override, categories(id, name, weight_percentage), assignments(id, name, category_id, quarter)",
+      "id, name, grading_mode, current_term_override, categories(id, name, weight_percentage), assignments(id, name, category_id, term)",
     );
 
   if (classesError) {
@@ -219,27 +222,28 @@ export async function POST(request: Request) {
       }
     }
 
-    // Match names per quarter — matching across all quarters would let a
-    // sync overwrite a past quarter's completed record whenever a school
-    // reuses assignment names.
-    const effectiveQuarter = getEffectiveQuarter(match, now);
-    const assignmentsByQuarter = new Map<
+    // Match names per term — matching across all terms would let a sync
+    // overwrite a past term's completed record whenever a school reuses
+    // assignment names. Infinite Campus is always the high-school quarter
+    // system regardless of the student's own profile.
+    const effectiveTerm = getEffectiveTerm(match, "quarters", now);
+    const assignmentsByTerm = new Map<
       string,
       Map<string, { id: string; category_id: string | null }>
     >();
     for (const a of match.assignments ?? []) {
-      let byName = assignmentsByQuarter.get(a.quarter);
+      let byName = assignmentsByTerm.get(a.term);
       if (!byName) {
         byName = new Map();
-        assignmentsByQuarter.set(a.quarter, byName);
+        assignmentsByTerm.set(a.term, byName);
       }
       byName.set(normalize(a.name), a);
     }
 
     for (const incoming of incomingClass.assignments) {
-      const quarter = incoming.quarter ?? effectiveQuarter;
-      const assignment = assignmentsByQuarter
-        .get(quarter)
+      const term = incoming.quarter ?? effectiveTerm;
+      const assignment = assignmentsByTerm
+        .get(term)
         ?.get(normalize(incoming.name));
       const categoryId = incoming.categoryName
         ? (categoriesByName.get(normalize(incoming.categoryName))?.id ?? null)
@@ -274,18 +278,18 @@ export async function POST(request: Request) {
 
     // The sync source is the source of truth for where the school year
     // actually is: the newest term carrying grades is the student's current
-    // quarter. Move the class there so a Q2 sync shows Q2 on the dashboard.
-    const syncedQuarters = incomingClass.assignments
+    // term. Move the class there so a Q2 sync shows Q2 on the dashboard.
+    const syncedTerms = incomingClass.assignments
       .map((a) => a.quarter)
-      .filter((q): q is Quarter => q != null);
-    if (syncedQuarters.length > 0) {
-      const newestQuarter = syncedQuarters.reduce((max, q) =>
-        QUARTER_ORDER.indexOf(q) > QUARTER_ORDER.indexOf(max) ? q : max,
+      .filter((q): q is "Q1" | "Q2" | "Q3" | "Q4" => q != null);
+    if (syncedTerms.length > 0) {
+      const newestTerm = syncedTerms.reduce((max, q) =>
+        IC_QUARTER_ORDER.indexOf(q) > IC_QUARTER_ORDER.indexOf(max) ? q : max,
       );
-      if (match.current_quarter_override !== newestQuarter) {
+      if (match.current_term_override !== newestTerm) {
         await supabase
           .from("classes")
-          .update({ current_quarter_override: newestQuarter })
+          .update({ current_term_override: newestTerm })
           .eq("id", match.id);
       }
     }

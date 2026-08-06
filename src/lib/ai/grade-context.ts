@@ -3,8 +3,12 @@ import {
   projectScenarios,
   toLetterGrade,
 } from "~/lib/grade-calculator";
-import { getEffectiveQuarter } from "~/lib/quarter";
-import type { AssignmentRow, ClassWithDetails } from "~/lib/supabase/types";
+import type {
+  AssignmentRow,
+  ClassWithDetails,
+  TermSystemId,
+} from "~/lib/supabase/types";
+import { getEffectiveTerm } from "~/lib/terms";
 
 function formatAssignment(a: AssignmentRow): string {
   return a.is_remaining
@@ -20,20 +24,21 @@ function formatAssignment(a: AssignmentRow): string {
  */
 export function buildGradeContext(
   classes: ClassWithDetails[],
+  termSystem: TermSystemId,
   now: Date,
 ): string | null {
   if (classes.length === 0) return null;
 
   const blocks = classes.map((cls) => {
-    const quarter = getEffectiveQuarter(cls, now);
-    const result = calculateClassGrade(cls, quarter);
-    const scenarios = projectScenarios(cls, quarter);
-    const assignments = cls.assignments.filter((a) => a.quarter === quarter);
+    const term = getEffectiveTerm(cls, termSystem, now);
+    const result = calculateClassGrade(cls, term);
+    const scenarios = projectScenarios(cls, term);
+    const assignments = cls.assignments.filter((a) => a.term === term);
     const remaining = assignments.filter((a) => a.is_remaining);
     const completed = assignments.filter((a) => !a.is_remaining);
 
     const lines = [
-      `Class: ${cls.name} (${cls.grading_mode} grading, ${quarter})`,
+      `Class: ${cls.name} (${cls.grading_mode} grading, ${term})`,
       `Current grade: ${
         result.currentGrade != null
           ? `${result.currentGrade}%`
@@ -67,7 +72,7 @@ export function buildGradeContext(
     }
     if (completed.length > 0) {
       lines.push(
-        `Completed this quarter: ${completed.map(formatAssignment).join(", ")}`,
+        `Completed this term: ${completed.map(formatAssignment).join(", ")}`,
       );
     }
 

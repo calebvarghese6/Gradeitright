@@ -5,7 +5,11 @@ import { z } from "zod";
 import { env } from "~/env";
 import { buildGradeContext } from "~/lib/ai/grade-context";
 import { AI_CHAT_SYSTEM_PROMPT, AI_MODEL } from "~/lib/ai/model";
-import { checkIsAdmin, fetchClassesWithDetails } from "~/lib/supabase/queries";
+import {
+  checkIsAdmin,
+  fetchClassesWithDetails,
+  fetchEducationProfile,
+} from "~/lib/supabase/queries";
 
 const DAILY_LIMIT = 10;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -104,8 +108,11 @@ export async function POST(request: Request) {
     );
   }
 
-  const classes = await fetchClassesWithDetails(supabase);
-  const context = buildGradeContext(classes, new Date());
+  const [classes, { termSystem }] = await Promise.all([
+    fetchClassesWithDetails(supabase),
+    fetchEducationProfile(supabase, user.id),
+  ]);
+  const context = buildGradeContext(classes, termSystem, new Date());
 
   const { error: logError } = await supabase
     .from("ai_chat_usage")

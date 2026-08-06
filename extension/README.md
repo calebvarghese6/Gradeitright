@@ -64,8 +64,17 @@ Notes:
 
 ## Before Chrome Web Store submission
 
-- Replace the placeholder navy icons in `icons/` with real artwork.
-- Change `APP_URL` in `sync.js` to the production URL.
-- Change the `auth.js` content-script match in `manifest.json` from
-  `http://localhost:3000/*` to the production domain.
-- Zip the contents of this folder (not the folder itself) and upload.
+- [x] Real icons in `icons/`.
+- [x] `APP_URL` in `sync.js` points to production.
+- [x] `auth.js` content-script match in `manifest.json` includes the
+  production domain.
+- [x] Privacy policy published at `/privacy` (required in the Store's
+  Privacy practices tab — link it there and disclose: personally
+  identifiable information and authentication information collected).
+- [ ] Zip the contents of this folder (not the folder itself) and upload.
+- [ ] Register a Chrome Web Store developer account ($5 one-time fee) if
+  you haven't already.
+- [ ] Fill out the listing: short description, full description, at least
+  one screenshot (1280x800 or 640x400), category, single-purpose
+  statement, and per-permission justifications (`activeTab`, `scripting`,
+  `storage`, and the Infinite Campus `host_permissions`).

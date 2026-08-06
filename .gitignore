@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# impeccable design-tool cache (session-local, contains machine-specific paths)
+.impeccable/
+
 # stripe cli binary
 /stripe
 

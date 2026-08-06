@@ -5,15 +5,17 @@ import { useState } from "react";
 import { ClassForm } from "~/components/dashboard/class-form";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import type { ClassWithDetails } from "~/lib/supabase/types";
+import type { ClassWithDetails, TermSystemId } from "~/lib/supabase/types";
 
 export function StepAddClass({
   classes,
+  termSystem,
   onAdd,
   onDone,
   onSkip,
 }: {
   classes: ClassWithDetails[];
+  termSystem: TermSystemId;
   onAdd: (cls: ClassWithDetails) => void;
   onDone: () => void;
   onSkip: () => void;
@@ -52,6 +54,7 @@ export function StepAddClass({
 
       {showForm ? (
         <ClassForm
+          termSystem={termSystem}
           submitLabel="Add class"
           submittingLabel="Adding…"
           onCreated={(cls) => {

@@ -4,7 +4,11 @@ import { NextResponse } from "next/server";
 import { env } from "~/env";
 import { buildGradeContext } from "~/lib/ai/grade-context";
 import { AI_MODEL, AI_SUMMARY_SYSTEM_PROMPT } from "~/lib/ai/model";
-import { checkIsAdmin, fetchClassesWithDetails } from "~/lib/supabase/queries";
+import {
+  checkIsAdmin,
+  fetchClassesWithDetails,
+  fetchEducationProfile,
+} from "~/lib/supabase/queries";
 
 const WEEKLY_LIMIT = 5;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -80,8 +84,11 @@ export async function POST(request: Request) {
     }
   }
 
-  const classes = await fetchClassesWithDetails(supabase);
-  const context = buildGradeContext(classes, new Date());
+  const [classes, { termSystem }] = await Promise.all([
+    fetchClassesWithDetails(supabase),
+    fetchEducationProfile(supabase, user.id),
+  ]);
+  const context = buildGradeContext(classes, termSystem, new Date());
 
   if (!context) {
     return NextResponse.json(

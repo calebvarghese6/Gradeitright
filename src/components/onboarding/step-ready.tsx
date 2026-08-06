@@ -4,14 +4,16 @@ import { CheckCircle2 } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { calculateClassGrade } from "~/lib/grade-calculator";
-import { getEffectiveQuarter } from "~/lib/quarter";
 import { completeOnboarding } from "~/lib/supabase/actions";
-import type { ClassWithDetails } from "~/lib/supabase/types";
+import type { ClassWithDetails, TermSystemId } from "~/lib/supabase/types";
+import { getEffectiveTerm } from "~/lib/terms";
 
 export function StepReady({
   createdClasses,
+  termSystem,
 }: {
   createdClasses: ClassWithDetails[];
+  termSystem: TermSystemId;
 }) {
   return (
     <div className="flex flex-col items-center gap-6 text-center">
@@ -31,7 +33,7 @@ export function StepReady({
           {createdClasses.map((cls) => {
             const grade = calculateClassGrade(
               cls,
-              getEffectiveQuarter(cls, new Date()),
+              getEffectiveTerm(cls, termSystem, new Date()),
             );
             return (
               <div

@@ -1,7 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { getEffectiveQuarter, QUARTER_ORDER } from "~/lib/quarter";
-import type { Quarter } from "~/lib/supabase/types";
+import type { Term } from "~/lib/supabase/types";
+import { getEffectiveTerm, TERM_SYSTEMS } from "~/lib/terms";
+
+// Infinite Campus is a K-12-only student information system, so its synced
+// term is always one of the four high-school quarters regardless of the
+// student's own configured term system.
+const IC_QUARTER_ORDER = TERM_SYSTEMS.quarters.terms;
 
 // Shared shape for every auto-sync source (Infinite Campus extension,
 // Google Classroom, ...). Each source's route maps its own API response
@@ -44,7 +49,7 @@ interface SyncedAssignmentRow {
   id: string;
   name: string;
   category_id: string | null;
-  quarter: string;
+  term: string;
 }
 
 function normalize(name: string) {
@@ -64,12 +69,12 @@ export async function applyClassesSync(
   supabase: SupabaseClient,
   userId: string,
   classes: ClassSyncInput[],
-  selectedQuarter?: Quarter,
+  selectedTerm?: Term,
 ): Promise<ApplyClassesSyncResult> {
   const { data: existingClasses, error: classesError } = await supabase
     .from("classes")
     .select(
-      "id, name, grading_mode, current_quarter_override, categories(id, name, weight_percentage), assignments(id, name, category_id, quarter)",
+      "id, name, grading_mode, current_term_override, categories(id, name, weight_percentage), assignments(id, name, category_id, term)",
     );
   if (classesError) {
     throw new Error("Sync failed");
@@ -99,7 +104,7 @@ export async function applyClassesSync(
           name: incomingClass.name,
           grading_mode: wantsWeighted ? "weighted" : "points",
         })
-        .select("id, name, grading_mode, current_quarter_override")
+        .select("id, name, grading_mode, current_term_override")
         .single();
       if (createClassError || !created) continue;
 
@@ -149,23 +154,24 @@ export async function applyClassesSync(
 
     // Untagged assignments (legacy-portal scrapes, older extension builds,
     // Google Classroom which has no term concept) fall back to whichever
-    // quarter the class is currently on (respecting a manual override) —
-    // never the DB's raw date-based default.
-    const effectiveQuarter = getEffectiveQuarter(match, now);
+    // term the class is currently on (respecting a manual override) — never
+    // the DB's raw date-based default. Infinite Campus is always the
+    // high-school quarter system regardless of the student's own profile.
+    const effectiveTerm = getEffectiveTerm(match, "quarters", now);
 
-    // Name-matching is scoped per quarter. Schools commonly reuse
-    // assignment names ("Quiz 1", "Final Exam") every quarter — matching by
-    // name across the whole class would let one quarter's sync silently
-    // overwrite a different quarter's record.
-    const assignmentsByQuarter = new Map<
+    // Name-matching is scoped per term. Schools commonly reuse assignment
+    // names ("Quiz 1", "Final Exam") every term — matching by name across
+    // the whole class would let one term's sync silently overwrite a
+    // different term's record.
+    const assignmentsByTerm = new Map<
       string,
       Map<string, SyncedAssignmentRow>
     >();
     for (const a of (match.assignments ?? []) as SyncedAssignmentRow[]) {
-      let byName = assignmentsByQuarter.get(a.quarter);
+      let byName = assignmentsByTerm.get(a.term);
       if (!byName) {
         byName = new Map();
-        assignmentsByQuarter.set(a.quarter, byName);
+        assignmentsByTerm.set(a.term, byName);
       }
       byName.set(normalize(a.name), a);
     }
@@ -173,10 +179,10 @@ export async function applyClassesSync(
     for (const incoming of incomingClass.assignments) {
       // Each assignment lands in the quarter it was scraped from, so a
       // sync that sees Q1 and Q2 terms files each one correctly instead of
-      // dumping everything into the current quarter.
-      const quarter = incoming.quarter ?? effectiveQuarter;
-      const assignment = assignmentsByQuarter
-        .get(quarter)
+      // dumping everything into the current term.
+      const term = incoming.quarter ?? effectiveTerm;
+      const assignment = assignmentsByTerm
+        .get(term)
         ?.get(normalize(incoming.name));
       const categoryId = incoming.categoryName
         ? (categoriesByName.get(normalize(incoming.categoryName))?.id ?? null)
@@ -192,7 +198,7 @@ export async function applyClassesSync(
             points_earned: incoming.pointsEarned,
             points_possible: incoming.pointsPossible,
             is_remaining: incoming.pointsEarned == null,
-            quarter,
+            term,
           });
         if (!createAssignmentError) {
           assignmentsCreated += 1;
@@ -214,26 +220,28 @@ export async function applyClassesSync(
       }
     }
 
-    // Move the class to the quarter the student was actually looking at
-    // when they synced. Fallback when the source couldn't tell us which
-    // term was selected: the newest term carrying grades. Either way, a Q3
-    // sync shows Q3 on the dashboard, not a date-guessed quarter.
-    const syncedQuarters = incomingClass.assignments
+    // Move the class to the term the student was actually looking at when
+    // they synced. Fallback when the source couldn't tell us which term was
+    // selected: the newest term carrying grades. Either way, a Q3 sync shows
+    // Q3 on the dashboard, not a date-guessed term.
+    const syncedTerms = incomingClass.assignments
       .map((a) => a.quarter)
-      .filter((q): q is Quarter => q != null);
-    const newestQuarter =
-      syncedQuarters.length > 0
-        ? syncedQuarters.reduce((max, q) =>
-            QUARTER_ORDER.indexOf(q) > QUARTER_ORDER.indexOf(max) ? q : max,
+      .filter((q): q is "Q1" | "Q2" | "Q3" | "Q4" => q != null);
+    const newestTerm =
+      syncedTerms.length > 0
+        ? syncedTerms.reduce((max, q) =>
+            IC_QUARTER_ORDER.indexOf(q) > IC_QUARTER_ORDER.indexOf(max)
+              ? q
+              : max,
           )
         : null;
-    const targetQuarter = selectedQuarter ?? newestQuarter;
-    if (targetQuarter && match.current_quarter_override !== targetQuarter) {
+    const targetTerm = selectedTerm ?? newestTerm;
+    if (targetTerm && match.current_term_override !== targetTerm) {
       const { error: overrideError } = await supabase
         .from("classes")
-        .update({ current_quarter_override: targetQuarter })
+        .update({ current_term_override: targetTerm })
         .eq("id", match.id);
-      if (!overrideError) match.current_quarter_override = targetQuarter;
+      if (!overrideError) match.current_term_override = targetTerm;
     }
   }
 

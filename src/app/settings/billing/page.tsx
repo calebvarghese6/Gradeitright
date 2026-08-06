@@ -1,6 +1,7 @@
 import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { PageHeader } from "~/components/dashboard/page-header";
 import { CancelSubscriptionDialog } from "~/components/settings/cancel-subscription-dialog";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -51,14 +52,14 @@ export default async function BillingPage({
   ]);
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-12">
-      <h1 className="text-2xl font-bold tracking-tight">Billing</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Manage your GradeItRight plan.
-      </p>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-8 md:px-10 md:py-10">
+      <PageHeader
+        title="Billing"
+        description="Manage your GradeItRight plan."
+      />
 
       {checkout === "success" && (
-        <div className="mt-6 flex flex-col gap-3 rounded-md border border-success/40 bg-success/10 px-4 py-3 text-sm text-success">
+        <div className="flex flex-col gap-3 rounded-md border border-success/40 bg-success/10 px-4 py-3 text-sm text-success">
           <p>
             Your subscription is confirmed. It may take a few seconds to appear
             below.
@@ -71,18 +72,18 @@ export default async function BillingPage({
         </div>
       )}
       {checkout === "cancel" && (
-        <p className="mt-6 rounded-md border border-border bg-muted px-4 py-3 text-sm text-muted-foreground">
+        <p className="rounded-md border border-border bg-muted px-4 py-3 text-sm text-muted-foreground">
           Checkout was canceled — you have not been charged.
         </p>
       )}
       {cancel_error && (
-        <p className="mt-6 rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <p className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {CANCEL_ERROR_MESSAGE[cancel_error] ??
             "Something went wrong canceling your subscription. Please try again."}
         </p>
       )}
 
-      <Card className="mt-6">
+      <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-4">
           <div>
             <p className="text-sm font-medium text-muted-foreground">

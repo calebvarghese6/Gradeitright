@@ -11,12 +11,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/components/ui/dialog";
+import type { TermSystemId } from "~/lib/supabase/types";
 
 export function CreateClassDialog({
   trigger,
+  termSystem,
   onCreated,
 }: {
   trigger: React.ReactNode;
+  termSystem: TermSystemId;
   onCreated: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -41,6 +44,7 @@ export function CreateClassDialog({
         </DialogHeader>
         <ClassForm
           key={formKey}
+          termSystem={termSystem}
           onCreated={() => {
             setOpen(false);
             setFormKey((k) => k + 1);

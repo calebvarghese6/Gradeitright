@@ -3,16 +3,22 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { TargetGradeControl } from "~/components/dashboard/target-grade-control";
-import { getEffectiveQuarter } from "~/lib/quarter";
 import { createClient, ensureFreshSession } from "~/lib/supabase/client";
-import type { ClassWithDetails } from "~/lib/supabase/types";
+import type { ClassWithDetails, TermSystemId } from "~/lib/supabase/types";
+import { getEffectiveTerm } from "~/lib/terms";
 
-function TargetGradeRow({ cls }: { cls: ClassWithDetails }) {
+function TargetGradeRow({
+  cls,
+  termSystem,
+}: {
+  cls: ClassWithDetails;
+  termSystem: TermSystemId;
+}) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const effectiveQuarter = getEffectiveQuarter(cls, new Date());
+  const effectiveTerm = getEffectiveTerm(cls, termSystem, new Date());
   const targetGrade =
-    cls.target_grades.find((t) => t.quarter === effectiveQuarter) ?? null;
+    cls.target_grades.find((t) => t.term === effectiveTerm) ?? null;
 
   async function handleChange(value: number) {
     setError(null);
@@ -31,7 +37,7 @@ function TargetGradeRow({ cls }: { cls: ClassWithDetails }) {
           .eq("id", targetGrade.id)
       : await supabase.from("target_grades").insert({
           class_id: cls.id,
-          quarter: effectiveQuarter,
+          term: effectiveTerm,
           target_percentage: value,
         });
 
@@ -43,11 +49,11 @@ function TargetGradeRow({ cls }: { cls: ClassWithDetails }) {
   }
 
   return (
-    <div className="flex items-center justify-between gap-4 py-2.5">
+    <div className="grid grid-cols-[1fr_auto] items-center gap-4 px-3 py-2 transition-colors hover:bg-muted/40">
       <div className="flex min-w-0 flex-col">
         <span className="truncate text-sm font-medium">{cls.name}</span>
         <span className="text-xs text-muted-foreground">
-          {effectiveQuarter}
+          {effectiveTerm}
           {error && <span className="text-destructive"> — {error}</span>}
         </span>
       </div>
@@ -59,20 +65,32 @@ function TargetGradeRow({ cls }: { cls: ClassWithDetails }) {
   );
 }
 
-export function TargetGradesList({ classes }: { classes: ClassWithDetails[] }) {
+export function TargetGradesList({
+  classes,
+  termSystem,
+}: {
+  classes: ClassWithDetails[];
+  termSystem: TermSystemId;
+}) {
   if (classes.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="rounded-lg border border-dashed border-border py-6 text-center text-sm text-muted-foreground">
         Add a class from your dashboard to set a target grade.
       </p>
     );
   }
 
   return (
-    <div className="flex flex-col divide-y divide-border/60">
-      {classes.map((cls) => (
-        <TargetGradeRow key={cls.id} cls={cls} />
-      ))}
+    <div className="overflow-hidden rounded-lg border border-border">
+      <div className="grid grid-cols-[1fr_auto] gap-4 border-b border-border bg-muted/40 px-3 py-1.5 text-xs font-medium text-muted-foreground">
+        <span>Class</span>
+        <span>Target</span>
+      </div>
+      <div className="divide-y divide-border">
+        {classes.map((cls) => (
+          <TargetGradeRow key={cls.id} cls={cls} termSystem={termSystem} />
+        ))}
+      </div>
     </div>
   );
 }

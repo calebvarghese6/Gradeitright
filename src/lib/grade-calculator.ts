@@ -2,7 +2,7 @@ import type {
   AssignmentRow,
   CategoryRow,
   ClassWithDetails,
-  Quarter,
+  Term,
 } from "~/lib/supabase/types";
 
 export type GradeStatus = "green" | "yellow" | "red" | "none";
@@ -196,17 +196,17 @@ export interface GradeScenario {
 const DEFAULT_SCENARIO_SCORES = [100, 90, 80, 70, 60];
 
 /**
- * Projects the final grade if every remaining assignment in a quarter scores
+ * Projects the final grade if every remaining assignment in a term scores
  * exactly `score`. Deterministic (no LLM math) so the AI assistant can quote
  * these numbers instead of inventing them. Returns [] when there's nothing
  * remaining to project over.
  */
 export function projectScenarios(
   cls: ClassWithDetails,
-  quarter: Quarter,
+  term: Term,
   scores: number[] = DEFAULT_SCENARIO_SCORES,
 ): GradeScenario[] {
-  const assignments = cls.assignments.filter((a) => a.quarter === quarter);
+  const assignments = cls.assignments.filter((a) => a.term === term);
   const remaining = assignments.filter((a) => a.is_remaining);
   if (remaining.length === 0) return [];
 
@@ -336,12 +336,11 @@ function buildSummary(params: {
 
 export function calculateClassGrade(
   cls: ClassWithDetails,
-  quarter: Quarter,
+  term: Term,
 ): GradeResult {
-  const assignments = cls.assignments.filter((a) => a.quarter === quarter);
+  const assignments = cls.assignments.filter((a) => a.term === term);
   const target =
-    cls.target_grades.find((t) => t.quarter === quarter)?.target_percentage ??
-    null;
+    cls.target_grades.find((t) => t.term === term)?.target_percentage ?? null;
 
   const result =
     cls.grading_mode === "weighted"
@@ -373,4 +372,42 @@ export function calculateClassGrade(
     status: result.status,
     summary,
   };
+}
+
+export interface GradeTrendPoint {
+  label: string;
+  date: string;
+  grade: number;
+}
+
+/**
+ * Cumulative grade after each completed assignment, in chronological order —
+ * the same weighted/points math as calculateClassGrade, evaluated at every
+ * prefix instead of just the final one, so a trend chart reflects real grade
+ * math rather than a separately-maintained approximation.
+ */
+export function cumulativeGradeSeries(
+  cls: ClassWithDetails,
+  term: Term,
+): GradeTrendPoint[] {
+  const completed = cls.assignments
+    .filter((a) => a.term === term && !a.is_remaining)
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+
+  const points: GradeTrendPoint[] = [];
+  for (let i = 0; i < completed.length; i++) {
+    const prefix = completed.slice(0, i + 1);
+    const result =
+      cls.grading_mode === "weighted"
+        ? calculateWeighted(cls.categories, prefix, null)
+        : calculatePoints(prefix, null);
+    if (result.currentGrade != null) {
+      points.push({
+        label: completed[i].name,
+        date: completed[i].created_at,
+        grade: round1(result.currentGrade),
+      });
+    }
+  }
+  return points;
 }

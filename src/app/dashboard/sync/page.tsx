@@ -1,6 +1,7 @@
 import { BookOpen, GraduationCap, Palette, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { PageHeader } from "~/components/dashboard/page-header";
 import { GoogleClassroomPanel } from "~/components/sync/google-classroom-panel";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -79,14 +80,11 @@ export default async function SyncPage({
   ]);
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-10">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Auto Sync</h1>
-        <p className="text-sm text-muted-foreground">
-          Choose where you want to pull grades in from instead of entering them
-          by hand.
-        </p>
-      </div>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-8 md:px-10 md:py-10">
+      <PageHeader
+        title="Auto Sync"
+        description="Choose where you want to pull grades in from instead of entering them by hand."
+      />
 
       {connected === "google_classroom" && (
         <p className="rounded-md border border-success/40 bg-success/10 px-4 py-3 text-sm text-success">

@@ -70,7 +70,7 @@ export function SyncPanel({
               name: a.name,
               pointsEarned: a.points_earned,
               pointsPossible: a.points_possible,
-              quarter: a.quarter,
+              quarter: a.term,
               ...(a.category_id
                 ? {
                     categoryName: cls.categories.find(

@@ -8,7 +8,12 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { createClient, ensureFreshSession } from "~/lib/supabase/client";
-import type { ClassWithDetails, GradingMode } from "~/lib/supabase/types";
+import type {
+  ClassWithDetails,
+  GradingMode,
+  TermSystemId,
+} from "~/lib/supabase/types";
+import { getCurrentTermByDate } from "~/lib/terms";
 import { cn } from "~/lib/utils";
 
 interface CategoryDraft {
@@ -26,10 +31,12 @@ function makeEmptyCategories(): CategoryDraft[] {
 }
 
 export function ClassForm({
+  termSystem,
   onCreated,
   submitLabel = "Create class",
   submittingLabel = "Creating…",
 }: {
+  termSystem: TermSystemId;
   onCreated: (cls: ClassWithDetails) => void;
   submitLabel?: string;
   submittingLabel?: string;
@@ -131,7 +138,11 @@ export function ClassForm({
 
     const { data: targetData, error: targetError } = await supabase
       .from("target_grades")
-      .insert({ class_id: newClass.id, target_percentage: target })
+      .insert({
+        class_id: newClass.id,
+        term: getCurrentTermByDate(termSystem, new Date()),
+        target_percentage: target,
+      })
       .select()
       .single();
 
@@ -170,10 +181,10 @@ export function ClassForm({
             type="button"
             onClick={() => setMode("points")}
             className={cn(
-              "rounded-md border px-3 py-2 text-left text-sm transition-colors",
+              "rounded-lg border px-3 py-2.5 text-left text-sm transition-colors",
               mode === "points"
                 ? "border-primary bg-primary/5 font-medium"
-                : "border-border text-muted-foreground hover:bg-accent",
+                : "border-border text-muted-foreground hover:border-foreground/20 hover:bg-accent",
             )}
           >
             Simple points
@@ -182,10 +193,10 @@ export function ClassForm({
             type="button"
             onClick={() => setMode("weighted")}
             className={cn(
-              "rounded-md border px-3 py-2 text-left text-sm transition-colors",
+              "rounded-lg border px-3 py-2.5 text-left text-sm transition-colors",
               mode === "weighted"
                 ? "border-primary bg-primary/5 font-medium"
-                : "border-border text-muted-foreground hover:bg-accent",
+                : "border-border text-muted-foreground hover:border-foreground/20 hover:bg-accent",
             )}
           >
             Weighted categories

@@ -20,19 +20,22 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { createClient } from "~/lib/supabase/client";
-import type { Quarter } from "~/lib/supabase/types";
+import type { Term, TermSystemId } from "~/lib/supabase/types";
+import { TERM_SYSTEMS } from "~/lib/terms";
 
 const AUTO_VALUE = "auto";
 
-export function QuarterOverrideDialog({
+export function TermOverrideDialog({
   trigger,
   classId,
   currentOverride,
+  termSystem,
   onSaved,
 }: {
   trigger: React.ReactNode;
   classId: string;
-  currentOverride: Quarter | null;
+  currentOverride: Term | null;
+  termSystem: TermSystemId;
   onSaved: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -45,7 +48,7 @@ export function QuarterOverrideDialog({
     await supabase
       .from("classes")
       .update({
-        current_quarter_override: value === AUTO_VALUE ? null : value,
+        current_term_override: value === AUTO_VALUE ? null : value,
       })
       .eq("id", classId);
     setSubmitting(false);
@@ -64,7 +67,7 @@ export function QuarterOverrideDialog({
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Change current quarter</DialogTitle>
+          <DialogTitle>Change current term</DialogTitle>
           <DialogDescription>
             Auto-detect uses today's date. Override it if this class is ahead of
             or behind the typical school-year schedule.
@@ -76,10 +79,11 @@ export function QuarterOverrideDialog({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={AUTO_VALUE}>Auto-detect</SelectItem>
-            <SelectItem value="Q1">Q1</SelectItem>
-            <SelectItem value="Q2">Q2</SelectItem>
-            <SelectItem value="Q3">Q3</SelectItem>
-            <SelectItem value="Q4">Q4</SelectItem>
+            {TERM_SYSTEMS[termSystem].terms.map((term) => (
+              <SelectItem key={term} value={term}>
+                {term}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
         <DialogFooter>

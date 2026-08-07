@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { MarkdownLite } from "~/components/ai/markdown-lite";
 import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
 import { createClient } from "~/lib/supabase/client";
@@ -346,7 +347,11 @@ export function FloatingAiChat() {
                       )}
                     >
                       {m.content ? (
-                        m.content
+                        isUser ? (
+                          m.content
+                        ) : (
+                          <MarkdownLite text={m.content} className="gap-2" />
+                        )
                       ) : m.role === "assistant" && sending ? (
                         <TypingDots />
                       ) : null}

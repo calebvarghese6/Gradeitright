@@ -71,10 +71,17 @@ Notes:
 - [x] Privacy policy published at `/privacy` (required in the Store's
   Privacy practices tab — link it there and disclose: personally
   identifiable information and authentication information collected).
-- [ ] Zip the contents of this folder (not the folder itself) and upload.
-- [ ] Register a Chrome Web Store developer account ($5 one-time fee) if
+- [x] Zip the contents of this folder (not the folder itself) and upload.
+- [x] Register a Chrome Web Store developer account ($5 one-time fee) if
   you haven't already.
-- [ ] Fill out the listing: short description, full description, at least
+- [x] Fill out the listing: short description, full description, at least
   one screenshot (1280x800 or 640x400), category, single-purpose
   statement, and per-permission justifications (`activeTab`, `scripting`,
   `storage`, and the Infinite Campus `host_permissions`).
+
+## Published
+
+Live on the Chrome Web Store as "GradeItRight Sync"
+(`alifjmnoafgpnfdenlcloobfkjlipgkf`). Install link:
+https://chromewebstore.google.com/detail/alifjmnoafgpnfdenlcloobfkjlipgkf —
+surfaced on the site at `/extension`.

@@ -7,11 +7,11 @@ const faqs = [
   },
   {
     q: "How does Auto Sync work?",
-    a: "A companion Chrome extension reads your grades from Infinite Campus and sends them to GradeItRight automatically, so you never re-type a grade. Canvas and Google Classroom support are coming soon.",
+    a: "For Infinite Campus, a companion Chrome extension reads your grades and sends them to GradeItRight automatically, so you never re-type a grade. Google Classroom connects directly with your Google account — no extension needed. Canvas support is coming soon.",
   },
   {
     q: "Does Auto Sync work on my phone?",
-    a: "Not yet — the Chrome extension only runs on a desktop browser. You can still enter grades manually from any device in the meantime.",
+    a: "Google Classroom sync works anywhere. Infinite Campus sync needs the Chrome extension, so it's desktop-only for now — you can still enter grades manually from any device in the meantime.",
   },
   {
     q: "What do I get for $3.99/month?",

@@ -156,7 +156,7 @@ export default async function SyncPage({
                 </Button>
               ) : (
                 <Button asChild variant="success" className="self-start">
-                  <Link href="/extension">Sync now</Link>
+                  <Link href="/extension">Get the extension</Link>
                 </Button>
               )}
             </CardContent>

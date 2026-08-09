@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GradeItRight Sync",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Sync your Infinite Campus grades to GradeItRight in one click.",
   "permissions": ["activeTab", "scripting", "storage"],
   "host_permissions": [
@@ -22,7 +22,11 @@
       "run_at": "document_idle"
     },
     {
-      "matches": ["https://gradeitright.com/*", "http://localhost:3000/*"],
+      "matches": [
+        "https://gradeitright.com/*",
+        "https://www.gradeitright.com/*",
+        "http://localhost:3000/*"
+      ],
       "js": ["auth.js"],
       "run_at": "document_idle"
     }

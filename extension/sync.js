@@ -1,7 +1,7 @@
 // Sends scraped grade data to the GradeItRight backend.
 // Loaded by popup.html before popup.js.
 
-const APP_URL = "https://gradeitright.com";
+const APP_URL = "https://www.gradeitright.com";
 
 // biome-ignore lint/correctness/noUnusedVariables: called from popup.js
 async function sendGrades(token, classes, selectedQuarter) {

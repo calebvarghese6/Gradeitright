@@ -1,6 +1,7 @@
 // Copy pools for the "what you need" callout's emotional states. Picked
-// randomly per class/term so the message doesn't feel canned when a
-// student has several classes in the same state at once.
+// per class/term (deterministically, not via Math.random — see pickMessage)
+// so the message doesn't feel canned when a student has several classes in
+// the same state at once.
 
 export const MISSED_TARGET_MESSAGES: string[] = [
   "This one didn't go the way you hoped.",
@@ -33,6 +34,18 @@ export const ON_TRACK_MESSAGES: string[] = [
   "This term is yours no matter what's left on the table.",
 ];
 
-export function pickRandomMessage(pool: string[]): string {
-  return pool[Math.floor(Math.random() * pool.length)] ?? pool[0] ?? "";
+// A simple string hash (djb2), not Math.random() — it must return the same
+// index for the same seed on both the server and the client, or React
+// throws a hydration mismatch the moment this text reaches the page.
+function stableIndex(seed: string, length: number): number {
+  let hash = 5381;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 33) ^ seed.charCodeAt(i);
+  }
+  return Math.abs(hash) % length;
+}
+
+export function pickMessage(pool: string[], seed: string): string {
+  if (pool.length === 0) return "";
+  return pool[stableIndex(seed, pool.length)] ?? pool[0] ?? "";
 }

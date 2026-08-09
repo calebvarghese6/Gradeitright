@@ -34,7 +34,7 @@ import {
 import {
   MISSED_TARGET_MESSAGES,
   ON_TRACK_MESSAGES,
-  pickRandomMessage,
+  pickMessage,
 } from "~/lib/grade-messages";
 import { createClient, ensureFreshSession } from "~/lib/supabase/client";
 import type {
@@ -215,13 +215,15 @@ function WhatYouNeedCard({
     grade.requiredScore != null &&
     grade.requiredScore <= 0;
 
-  // Randomized per class/term so several classes in the same state
-  // don't all show the identical line, but stable across re-renders of
-  // the same card (typing in an unrelated field shouldn't reroll it).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: classId/term reroll the pick on class/tab change, not read in the body
+  // Picked per class/term so several classes in the same state don't all
+  // show the identical line, but stable across re-renders of the same card
+  // (typing in an unrelated field shouldn't reroll it) — and, critically,
+  // identical between server and client, since a Math.random() pick here
+  // would mismatch during hydration.
   const message = useMemo(() => {
-    if (isMissedTarget) return pickRandomMessage(MISSED_TARGET_MESSAGES);
-    if (isSecured) return pickRandomMessage(ON_TRACK_MESSAGES);
+    const seed = `${classId}:${term}`;
+    if (isMissedTarget) return pickMessage(MISSED_TARGET_MESSAGES, seed);
+    if (isSecured) return pickMessage(ON_TRACK_MESSAGES, seed);
     return null;
   }, [classId, term, isMissedTarget, isSecured]);
 

@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Settings,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
@@ -34,6 +35,11 @@ interface NavLink {
 const NAV_LINKS: NavLink[] = [
   { href: "/dashboard", label: "Classes", icon: Home },
 ];
+const WHAT_IF_LINK: NavLink = {
+  href: "/dashboard/what-if",
+  label: "What-If",
+  icon: SlidersHorizontal,
+};
 const SYNC_LINK: NavLink = {
   href: "/dashboard/sync",
   label: "Auto Sync",
@@ -146,6 +152,7 @@ export function DashboardSidebar({
 
   const links = [
     ...NAV_LINKS,
+    WHAT_IF_LINK,
     ...(isPremium ? [SYNC_LINK, AI_LINK] : []),
     SETTINGS_LINK,
     ...(isAdmin ? [ADMIN_LINK] : []),

@@ -3,6 +3,10 @@ import {
   projectScenarios,
   toLetterGrade,
 } from "~/lib/grade-calculator";
+import {
+  findWeakestCategory,
+  rankRemainingByLeverage,
+} from "~/lib/grade-insights";
 import type {
   AssignmentRow,
   ClassWithDetails,
@@ -70,6 +74,22 @@ export function buildGradeContext(
         `Remaining (not yet graded): ${remaining.map(formatAssignment).join(", ")}`,
       );
     }
+
+    const weakest = findWeakestCategory(cls, term);
+    if (weakest) {
+      lines.push(
+        `Weakest category: "${weakest.categoryName}" is averaging ${weakest.categoryAverage}% and, weighted at ${weakest.weightPercentage}% of the grade, is dragging the overall average down more than any other category.`,
+      );
+    }
+
+    const leverage = rankRemainingByLeverage(cls, term);
+    if (leverage.length > 0) {
+      const top = leverage[0];
+      lines.push(
+        `Highest-leverage upcoming work: "${top.assignment.name}" (${top.assignment.points_possible} pts) swings the final grade by up to ${top.swing} percentage points depending on the score — the single biggest lever among what's left.`,
+      );
+    }
+
     if (completed.length > 0) {
       lines.push(
         `Completed this term: ${completed.map(formatAssignment).join(", ")}`,

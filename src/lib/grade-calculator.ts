@@ -268,6 +268,45 @@ export function projectScenarios(
   }));
 }
 
+export interface ScoredProjection {
+  finalGrade: number | null;
+}
+
+/**
+ * Projects the final grade for a term when specific remaining assignments
+ * are given hypothetical scores (0-100). Assignments not present in `scores`
+ * stay counted as not-yet-graded, exactly like the real dashboard — same
+ * deterministic math as calculateClassGrade, just fed hypothetical inputs.
+ * Powers the What-If simulator and the assignment-leverage ranking.
+ */
+export function projectWithScores(
+  cls: ClassWithDetails,
+  term: Term,
+  scores: Record<string, number>,
+): ScoredProjection {
+  const assignments = cls.assignments
+    .filter((a) => a.term === term)
+    .map((a) => {
+      const score = scores[a.id];
+      if (!a.is_remaining || score == null) return a;
+      return {
+        ...a,
+        points_earned: (score / 100) * a.points_possible,
+        is_remaining: false,
+      };
+    });
+
+  const result =
+    cls.grading_mode === "weighted"
+      ? calculateWeighted(cls.categories, assignments, null)
+      : calculatePoints(assignments, null);
+
+  return {
+    finalGrade:
+      result.currentGrade != null ? round1(result.currentGrade) : null,
+  };
+}
+
 export function toLetterGrade(pct: number): string {
   if (pct >= 97) return "A+";
   if (pct >= 93) return "A";

@@ -69,21 +69,19 @@ function wireNav() {
 // Purely cosmetic — nudges the bar forward on a fixed schedule so the user
 // has something to watch, then snaps to 100% the moment the real request
 // settles. Never reflects actual sync progress.
+function setProgress(fraction) {
+  // transform/scaleX instead of width — animating width triggers layout on
+  // every frame, scaleX is compositor-only.
+  $("progress-fill").style.transform = `scaleX(${fraction})`;
+}
+
 function startProgress() {
-  const wrap = $("progress");
-  const fill = $("progress-fill");
-  wrap.classList.remove("hidden");
-  fill.style.width = "6%";
+  $("progress").classList.remove("hidden");
+  setProgress(0.06);
   progressTimers = [
-    setTimeout(() => {
-      fill.style.width = "35%";
-    }, 250),
-    setTimeout(() => {
-      fill.style.width = "65%";
-    }, 900),
-    setTimeout(() => {
-      fill.style.width = "85%";
-    }, 1800),
+    setTimeout(() => setProgress(0.35), 250),
+    setTimeout(() => setProgress(0.65), 900),
+    setTimeout(() => setProgress(0.85), 1800),
   ];
 }
 
@@ -91,11 +89,10 @@ function finishProgress() {
   for (const t of progressTimers) clearTimeout(t);
   progressTimers = [];
   const wrap = $("progress");
-  const fill = $("progress-fill");
-  fill.style.width = "100%";
+  setProgress(1);
   setTimeout(() => {
     wrap.classList.add("hidden");
-    fill.style.width = "0%";
+    setProgress(0);
   }, 400);
 }
 

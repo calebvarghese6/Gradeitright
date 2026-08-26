@@ -68,10 +68,14 @@ async function runSync(tabId, token) {
   show("done");
 }
 
+// Opens the dashboard, not /login: a user who is already signed in on the web
+// lands straight there and auth.js captures their session on load, instead of
+// being shown a login form they don't need. If they aren't signed in, the
+// dashboard redirects to /login anyway.
 document
   .getElementById("open-login")
   .addEventListener("click", () =>
-    chrome.tabs.create({ url: `${APP_URL}/login` }),
+    chrome.tabs.create({ url: `${APP_URL}/dashboard` }),
   );
 document.getElementById("open-ic").addEventListener("click", () =>
   chrome.tabs.create({

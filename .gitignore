@@ -42,6 +42,13 @@ yarn-error.log*
 # stripe cli binary
 /stripe
 
+# ad-hoc debug scripts at the repo root — some hold credentials, and a stray
+# `git add .` shouldn't be able to publish them
+/*.sh
+
+# chrome extension build artifacts — shipped through the Web Store
+/*.zip
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

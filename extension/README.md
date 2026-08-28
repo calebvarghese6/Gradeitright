@@ -9,10 +9,35 @@ done.
 | File | Purpose |
 | --- | --- |
 | `manifest.json` | Manifest V3 definition |
-| `popup.html` / `popup.js` | Popup UI and the three states (not on IC / ready / synced) |
+| `popup.html` / `popup.js` | Popup UI and its states (sign in / upgrade / not on IC / ready / synced) |
 | `content-script-ic.js` | Reads grades from Infinite Campus's own portal JSON API, including weighted category breakdowns |
-| `sync.js` | POSTs the parsed grades to `/api/extension-sync` |
-| `auth.js` | Runs on GradeItRight pages; copies the Supabase session into `chrome.storage` |
+| `api.js` | Every network call: sign in, refresh, entitlement check, and the grade POST |
+
+## Authentication
+
+The extension holds its own Supabase session. You sign in inside the popup;
+it stores the access and refresh tokens in `chrome.storage.local` and
+refreshes them itself when they expire.
+
+It talks only to `gradeitright.com` — `/api/extension-auth` proxies sign-in
+and refresh to Supabase server-side, so no Supabase URL or anon key ships
+inside the extension. That endpoint also returns `canSync`, which is how the
+popup decides between the sync button and the upgrade prompt.
+
+Earlier versions instead scraped the website's auth cookie out of an open
+`gradeitright.com` tab. That coupled the extension to the website's session
+and to page-load timing, and when it missed, the popup sat on "sign in"
+forever with no way out. Signing in directly removes that whole class of
+failure — and because it's a separate session, signing in on the extension
+can't rotate the refresh token out from under the website.
+
+## Premium gating
+
+Sync requires premium (admins bypass). Enforcement is server-side in
+`/api/extension-sync` via `checkSyncAllowed()`; the popup's upgrade screen is
+only a UI convenience, so nothing is gained by editing the extension. Because
+the gate lives on the server, changing the premium rules or the rate limit
+needs **no extension update and no Chrome Web Store review**.
 
 ## Load the extension
 
@@ -22,9 +47,9 @@ done.
 
 ## Test it
 
-1. Start the app (`npm run dev`) and sign into GradeItRight at
-   `http://localhost:3000/login`. Loading any page while signed in stores
-   your session token for the extension (via `auth.js`).
+1. Click the extension icon and sign in with your GradeItRight email and
+   password. (To test against a local backend, point `APP_URL` in `api.js`
+   at `http://localhost:3000` and reload the extension.)
 2. Navigate to your Infinite Campus gradebook page (the view that shows
    assignments with scores like `45/50`).
 3. Click the extension icon. You should see **"We found your Infinite Campus
@@ -65,9 +90,7 @@ Notes:
 ## Before Chrome Web Store submission
 
 - [x] Real icons in `icons/`.
-- [x] `APP_URL` in `sync.js` points to production.
-- [x] `auth.js` content-script match in `manifest.json` includes the
-  production domain.
+- [x] `APP_URL` in `api.js` points to production.
 - [x] Privacy policy published at `/privacy` (required in the Store's
   Privacy practices tab — link it there and disclose: personally
   identifiable information and authentication information collected).

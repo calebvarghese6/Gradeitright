@@ -1,0 +1,13 @@
+# Ad-hoc debug/investigation scripts at the repo root — not part of the app,
+# and some contain credentials that must never be uploaded to a deployment.
+/*.sh
+
+# Belt-and-braces: production reads its config from Vercel's env vars, so no
+# local env file ever needs to be uploaded. The CLI excludes these by default;
+# stating it here means a default change can't silently ship real secrets.
+.env*
+
+# Chrome extension source and build artifacts — shipped through the Web Store,
+# not this deployment.
+/extension
+/*.zip

@@ -187,6 +187,48 @@
         padding: 8px 10px;
       }
 
+      .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+      .field label {
+        font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;
+        color: var(--muted-foreground);
+      }
+      .input {
+        width: 100%;
+        padding: 9px 11px;
+        font-size: 13px;
+        font-family: inherit;
+        color: var(--foreground);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        transition: border-color 0.15s ease;
+      }
+      .input:focus { outline: none; border-color: var(--success); }
+
+      .footnote {
+        margin: 12px 0 0;
+        font-size: 13px;
+        text-align: center;
+        color: var(--muted-foreground);
+      }
+      .link {
+        border: none; background: none; padding: 0;
+        font: inherit; font-weight: 700;
+        color: var(--success);
+        cursor: pointer;
+      }
+      .link:hover { text-decoration: underline; }
+
+      .loading { display: flex; justify-content: center; padding: 26px 0; }
+      .spinner {
+        width: 22px; height: 22px;
+        border: 2px solid var(--border);
+        border-top-color: var(--success);
+        border-radius: 999px;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
       .hidden { display: none; }
     </style>
   </head>
@@ -210,9 +252,32 @@
     </div>
 
     <main>
+      <div id="loading" class="loading hidden">
+        <span class="spinner"></span>
+      </div>
+
       <div id="signed-out" class="state hidden">
-        <p>Open GradeItRight and sign in, then come back to this tab and sync.</p>
-        <button type="button" id="open-login" class="btn btn-primary">Open GradeItRight</button>
+        <p>Sign in with your GradeItRight account to sync your grades.</p>
+        <form id="login-form">
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" class="input" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" class="input" autocomplete="current-password" required />
+          </div>
+          <button type="submit" id="login-submit" class="btn btn-primary">Sign In</button>
+          <p id="login-error" class="error hidden"></p>
+        </form>
+        <p class="footnote">
+          No account? <button type="button" id="signup-link" class="link">Create one</button>
+        </p>
+      </div>
+
+      <div id="upgrade" class="state hidden">
+        <p>Auto-sync is a premium feature. Upgrade your GradeItRight plan to sync your Infinite Campus grades automatically.</p>
+        <button type="button" id="upgrade-cta" class="btn btn-primary">Upgrade to Premium</button>
       </div>
 
       <div id="not-ic" class="state hidden">
@@ -241,7 +306,7 @@
       <button type="button" id="nav-ic" class="btn btn-ghost">Infinite Campus</button>
     </div>
 
-    <script src="sync.js"></script>
+    <script src="api.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

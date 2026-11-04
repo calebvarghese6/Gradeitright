@@ -1,5 +1,6 @@
 import { Bricolage_Grotesque } from "next/font/google";
 import { Navbar } from "~/components/navbar";
+import "~/components/landing/atlas-landing.css";
 
 const display = Bricolage_Grotesque({
   subsets: ["latin"],

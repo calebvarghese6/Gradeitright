@@ -1,6 +1,6 @@
+import { ArrowUpRight, Layers3, Menu } from "lucide-react";
 import Link from "next/link";
 import { SignOutButton } from "~/components/auth/sign-out-button";
-import { Button } from "~/components/ui/button";
 import { createClient } from "~/lib/supabase/server";
 
 export async function Navbar() {
@@ -10,37 +10,45 @@ export async function Navbar() {
   } = await supabase.auth.getUser();
 
   return (
-    <header className="sticky top-0 z-50 border-b-2 border-foreground/10 bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <Link
-          href="/"
-          className="font-display text-lg font-extrabold tracking-tight"
-        >
-          GradeIt<span className="text-primary">Right</span>
+    <header className="atlas-nav">
+      <div className="atlas-nav-inner">
+        <Link href="/" className="atlas-nav-brand">
+          <Layers3 size={21} />
+          GradeItRight
         </Link>
-        <div className="flex items-center gap-2">
+        <nav className="atlas-nav-links" aria-label="Main navigation">
+          <Link href="/#how-it-works">How it works</Link>
+          <Link href="/extension">Extension</Link>
+          <Link href="/#pricing">Pricing</Link>
+        </nav>
+        <div className="atlas-nav-actions">
           {user ? (
             <>
-              <Button asChild variant="ghost" size="sm">
-                <Link href="/dashboard">Dashboard</Link>
-              </Button>
+              <Link href="/dashboard" className="atlas-nav-cta">
+                Dashboard <ArrowUpRight size={13} />
+              </Link>
               <SignOutButton />
             </>
           ) : (
             <>
-              <Button asChild variant="ghost" size="sm">
-                <Link href="/login">Sign In</Link>
-              </Button>
-              <Button
-                asChild
-                size="sm"
-                className="rounded-full border-2 border-primary bg-primary font-semibold transition-all hover:-translate-y-0.5 hover:bg-primary hover:shadow-md"
-              >
-                <Link href="/signup">Sign Up</Link>
-              </Button>
+              <Link href="/login">Sign in</Link>
+              <Link href="/signup" className="atlas-nav-cta">
+                Get started <ArrowUpRight size={13} />
+              </Link>
             </>
           )}
         </div>
+        <details className="atlas-nav-mobile">
+          <summary aria-label="Open navigation">
+            <Menu size={19} />
+          </summary>
+          <nav aria-label="Mobile navigation">
+            <Link href="/#how-it-works">How it works</Link>
+            <Link href="/extension">Extension</Link>
+            <Link href="/#pricing">Pricing</Link>
+            <Link href="/login">Sign in</Link>
+          </nav>
+        </details>
       </div>
     </header>
   );
